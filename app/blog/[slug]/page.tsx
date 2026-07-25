@@ -1,5 +1,5 @@
-import { supabase } from '@/lib/supabase';
-import type { Blog } from '@/lib/supabase';
+import { getBlogBySlug, getRelatedBlogs } from '@/lib/db';
+import type { Blog } from '@/lib/db';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,29 +8,11 @@ import Footer from '@/components/Footer';
 import EnquiryForm from '@/components/EnquiryForm';
 import { format } from 'date-fns';
 
-async function getBlog(slug: string): Promise<Blog | null> {
-  const { data, error } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data;
-}
-
-async function getRelatedBlogs(currentSlug: string): Promise<Blog[]> {
-  const { data } = await supabase
-    .from('blogs')
-    .select('*')
-    .neq('slug', currentSlug)
-    .order('published_at', { ascending: false })
-    .limit(5);
-  return data || [];
-}
+export const dynamic = 'force-dynamic';
 
 export default async function BlogDetailPage({ params }: { params: { slug: string } }) {
   const [blog, related] = await Promise.all([
-    getBlog(params.slug),
+    getBlogBySlug(params.slug),
     getRelatedBlogs(params.slug),
   ]);
 

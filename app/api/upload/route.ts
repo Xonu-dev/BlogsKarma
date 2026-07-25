@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { promises as fs } from 'fs';
+import path from 'path';
+
+const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'blog-images');
+const PUBLIC_PREFIX = '/uploads/blog-images';
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,7 +14,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
     }
 
-    // Validate file type
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
@@ -19,7 +22,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       return NextResponse.json(
         { error: 'File size must be less than 5MB' },
@@ -27,37 +29,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate unique filename
     const timestamp = Date.now();
     const randomStr = Math.random().toString(36).substring(2, 8);
     const extension = file.name.split('.').pop() || 'jpg';
-    const fileName = `blog-images/${timestamp}-${randomStr}.${extension}`;
+    const fileName = `${timestamp}-${randomStr}.${extension}`;
 
-    // Convert File to ArrayBuffer then to Uint8Array
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+
     const arrayBuffer = await file.arrayBuffer();
-    const uint8Array = new Uint8Array(arrayBuffer);
+    const buffer = Buffer.from(arrayBuffer);
 
-    // Upload to Supabase Storage
-    const { data, error } = await supabase.storage
-      .from('images')
-      .upload(fileName, uint8Array, {
-        contentType: file.type,
-        upsert: false,
-      });
+    const fullPath = path.join(UPLOAD_DIR, fileName);
+    await fs.writeFile(fullPath, buffer);
 
-    if (error) {
-      console.error('Upload error:', error);
-      return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });
-    }
-
-    // Get public URL
-    const { data: urlData } = supabase.storage
-      .from('images')
-      .getPublicUrl(data.path);
+    const publicUrl = `${PUBLIC_PREFIX}/${fileName}`;
 
     return NextResponse.json({
-      url: urlData.publicUrl,
-      path: data.path,
+      url: publicUrl,
+      path: publicUrl,
     });
   } catch (err) {
     console.error('Upload error:', err);
@@ -67,16 +56,19 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const { path } = await request.json();
+    const { path: relativePath } = await request.json();
 
-    if (!path) {
+    if (!relativePath) {
       return NextResponse.json({ error: 'No path provided' }, { status: 400 });
     }
 
-    const { error } = await supabase.storage.from('images').remove([path]);
+    const fileName = path.basename(relativePath);
+    const fullPath = path.join(UPLOAD_DIR, fileName);
 
-    if (error) {
-      return NextResponse.json({ error: 'Failed to delete image' }, { status: 500 });
+    try {
+      await fs.unlink(fullPath);
+    } catch {
+      // ignore missing-file errors
     }
 
     return NextResponse.json({ success: true });

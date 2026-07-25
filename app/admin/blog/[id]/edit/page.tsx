@@ -1,26 +1,18 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
-import type { Blog } from '@/lib/supabase';
+import { getBlogById } from '@/lib/db';
+import type { Blog } from '@/lib/db';
 import { BlogForm } from '../../_components/BlogForm';
 
-async function getBlog(id: string): Promise<Blog | null> {
-  const { data, error } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data;
-}
+export const dynamic = 'force-dynamic';
 
 interface EditBlogPageProps {
   params: { id: string };
 }
 
 export default async function EditBlogPage({ params }: EditBlogPageProps) {
-  const blog = await getBlog(params.id);
+  const blog = await getBlogById(params.id);
 
   if (!blog) {
     notFound();

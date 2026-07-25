@@ -1,5 +1,5 @@
-import { supabase } from '@/lib/supabase';
-import type { Blog } from '@/lib/supabase';
+import { getPublishedBlogs } from '@/lib/db';
+import type { Blog } from '@/lib/db';
 import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
@@ -7,13 +7,10 @@ import Footer from '@/components/Footer';
 import EnquiryForm from '@/components/EnquiryForm';
 import { format } from 'date-fns';
 
+export const dynamic = 'force-dynamic';
+
 async function getBlogs(): Promise<Blog[]> {
-  const { data, error } = await supabase
-    .from('blogs')
-    .select('*')
-    .order('published_at', { ascending: false });
-  if (error) return [];
-  return data || [];
+  return getPublishedBlogs();
 }
 
 export default async function HomePage() {

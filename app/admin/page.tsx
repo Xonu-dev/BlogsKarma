@@ -1,20 +1,11 @@
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
-import type { Blog } from '@/lib/supabase';
+import { getBlogs } from '@/lib/db';
+import type { Blog } from '@/lib/db';
 import { format } from 'date-fns';
-import { Plus, FileText, Edit, Trash2, Eye } from 'lucide-react';
+import { Plus, FileText, CreditCard as Edit, Eye } from 'lucide-react';
 import { DeleteBlogButton } from './_components/DeleteBlogButton';
 
 export const dynamic = 'force-dynamic';
-
-async function getBlogs(): Promise<Blog[]> {
-  const { data, error } = await supabase
-    .from('blogs')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) return [];
-  return data || [];
-}
 
 export default async function AdminDashboard() {
   const blogs = await getBlogs();

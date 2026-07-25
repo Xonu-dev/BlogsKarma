@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Blog } from '@/lib/supabase';
+import type { Blog } from '@/lib/db';
 import { format } from 'date-fns';
 
 type Props = {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Calendar, Clock, Tag } from 'lucide-react';
-import type { Blog } from '@/lib/supabase';
+import type { Blog } from '@/lib/db';
 import { format } from 'date-fns';
 
 type Props = {
