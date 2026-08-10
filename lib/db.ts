@@ -115,8 +115,8 @@ export async function createBlog(input: BlogInput): Promise<string | null> {
   const id = randomId();
   const [result] = await getPool().query<ResultSetHeader>(
     `INSERT INTO blogs
-      (id, slug, title, subtitle, category, image_url, author, read_time, content, excerpt, published_at, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (id, slug, title, subtitle, category, image_url, author, read_time, content, excerpt, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       input.slug,
@@ -129,7 +129,6 @@ export async function createBlog(input: BlogInput): Promise<string | null> {
       input.content,
       input.excerpt ?? null,
       input.published_at || new Date().toISOString(),
-      new Date().toISOString(),
     ]
   );
   return result.affectedRows > 0 ? id : null;
