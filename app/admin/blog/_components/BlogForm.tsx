@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Save, Loader as Loader2 } from 'lucide-react';
+import { Save, Loader as Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { Blog } from '@/lib/db';
+import type { Blog, Category, Tag } from '@/lib/db';
 import { ImageUploader } from './ImageUploader';
 
 interface BlogFormProps {
@@ -15,19 +15,45 @@ interface BlogFormProps {
   redirectPath: string;
 }
 
-const categories = [
-  'Kidney Health',
-  'Diabetes',
-  'Joint Health',
-  'Liver Health',
-  'About Karma Ayurveda',
-];
-
 export function BlogForm({ blog, redirectPath }: BlogFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState(blog?.image_url || '');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>(blog?.tags || []);
+  const [tagInput, setTagInput] = useState('');
+
+  useEffect(() => {
+    fetch('/api/categories')
+      .then((r) => r.json())
+      .then((data) => setCategories(data.categories || []))
+      .catch(() => {});
+    fetch('/api/tags')
+      .then((r) => r.json())
+      .then((data) => setTags(data.tags || []))
+      .catch(() => {});
+  }, []);
+
+  const addTag = (tagName: string) => {
+    const trimmed = tagName.trim();
+    if (trimmed && !selectedTags.includes(trimmed)) {
+      setSelectedTags([...selectedTags, trimmed]);
+    }
+    setTagInput('');
+  };
+
+  const removeTag = (tagName: string) => {
+    setSelectedTags(selectedTags.filter((t) => t !== tagName));
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag(tagInput);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,6 +70,7 @@ export function BlogForm({ blog, redirectPath }: BlogFormProps) {
       read_time: parseInt(formData.get('read_time') as string) || 5,
       excerpt: formData.get('excerpt') || null,
       content: formData.get('content'),
+      tags: selectedTags,
       published_at: formData.get('published_at') || new Date().toISOString(),
     };
 
@@ -233,11 +260,70 @@ export function BlogForm({ blog, redirectPath }: BlogFormProps) {
               >
                 <option value="">None</option>
                 {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* Tags Multi-Select */}
+            <div>
+              <Label className="text-sm font-medium">Blog Tags</Label>
+              <p className="text-xs text-slate-500 mt-1 mb-2">
+                Type and press Enter to add, or pick from existing
+              </p>
+
+              {/* Selected tags */}
+              {selectedTags.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {selectedTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200"
+                    >
+                      {tag}
+                      <button
+                        type="button"
+                        onClick={() => removeTag(tag)}
+                        className="hover:text-red-600 transition-colors"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Tag input */}
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagKeyDown}
+                onBlur={() => tagInput && addTag(tagInput)}
+                placeholder="Add a tag..."
+                className="w-full px-3 py-2 rounded-md border border-slate-200 bg-white text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all"
+              />
+
+              {/* Suggested tags */}
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {tags
+                    .filter((t) => !selectedTags.includes(t.name))
+                    .slice(0, 8)
+                    .map((tag) => (
+                      <button
+                        key={tag.id}
+                        type="button"
+                        onClick={() => addTag(tag.name)}
+                        className="px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                      >
+                        + {tag.name}
+                      </button>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
 

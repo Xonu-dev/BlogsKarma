@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBlogs, createBlog } from '@/lib/db';
+import { getAuthFromCookie } from '@/lib/auth';
 
 export async function GET() {
   try {
@@ -12,6 +13,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const admin = await getAuthFromCookie();
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
 
@@ -32,6 +38,7 @@ export async function POST(request: NextRequest) {
       read_time: body.read_time ? Number(body.read_time) : 5,
       excerpt: body.excerpt || null,
       content: body.content,
+      tags: Array.isArray(body.tags) ? body.tags : null,
       published_at: body.published_at || new Date().toISOString(),
     });
 

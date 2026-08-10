@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBlogById, updateBlog, deleteBlog } from '@/lib/db';
+import { getAuthFromCookie } from '@/lib/auth';
 
 export async function GET(
   request: NextRequest,
@@ -21,6 +22,11 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const admin = await getAuthFromCookie();
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
 
@@ -41,6 +47,7 @@ export async function PUT(
       read_time: body.read_time ? Number(body.read_time) : 5,
       excerpt: body.excerpt || null,
       content: body.content,
+      tags: Array.isArray(body.tags) ? body.tags : null,
       published_at: body.published_at || new Date().toISOString(),
     });
 
@@ -59,6 +66,11 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const admin = await getAuthFromCookie();
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const ok = await deleteBlog(params.id);
     if (!ok) {

@@ -21,11 +21,11 @@ export default async function EditBlogPage({ params }: EditBlogPageProps) {
   return (
     <div>
       <Link
-        href="/admin"
+        href="/admin/blog/all"
         className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back to Dashboard
+        Back to All Blogs
       </Link>
 
       <div className="mb-8">
@@ -33,7 +33,7 @@ export default async function EditBlogPage({ params }: EditBlogPageProps) {
         <p className="text-slate-500 mt-1">Editing: {blog.title}</p>
       </div>
 
-      <BlogForm blog={blog} redirectPath="/admin" />
+      <BlogForm blog={blog} redirectPath="/admin/blog/all" />
     </div>
   );
 }

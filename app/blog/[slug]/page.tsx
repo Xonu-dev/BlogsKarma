@@ -41,8 +41,8 @@ export default async function BlogDetailPage({ params }: { params: { slug: strin
             <Image
               src="https://www.karmaayurveda.com/assets/image/dr-Puneet-dhawan.png"
               alt="Dr. Puneet Dhawan"
-              width={260} height={320} unoptimized
-              style={{ objectFit: 'contain', width: '100%', height: 'auto', maxHeight: 320 }}
+              width={340} height={460} unoptimized
+              style={{ objectFit: 'contain', width: '100%', height: 'auto', maxHeight: 460 }}
             />
           </div>
 

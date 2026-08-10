@@ -28,7 +28,7 @@ img { max-width: 100%; height: auto; display: block; }
 .topbar-inner {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 0 15px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -65,7 +65,7 @@ img { max-width: 100%; height: auto; display: block; }
 .header-inner {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 0 15px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -234,7 +234,7 @@ img { max-width: 100%; height: auto; display: block; }
 .hero-inner {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 0 15px;
+  padding: 0 8px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -250,15 +250,15 @@ img { max-width: 100%; height: auto; display: block; }
   min-width: 0;
 }
 .hero-center {
-  flex: 0 0 260px;
-  width: 260px;
+  flex: 0 0 340px;
+  width: 340px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   align-self: flex-end;
 }
-.hero-center img { max-height: 320px; width: auto; object-fit: contain; display: block; }
+.hero-center img { max-height: 460px; width: auto; object-fit: contain; display: block; }
 .hero-right {
   flex: 0 0 300px;
   width: 300px;
@@ -568,7 +568,7 @@ img { max-width: 100%; height: auto; display: block; }
 .blog-detail-layout {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 36px 15px;
+  padding: 36px 8px;
   display: flex;
   gap: 30px;
   align-items: flex-start;
@@ -685,7 +685,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 @media (max-width: 900px) {
   .blog-detail-sidebar { display: none; }
-  .blog-detail-layout { padding: 24px 15px; }
+  .blog-detail-layout { padding: 24px 8px; }
 }
 
 @media (max-width: 768px) {

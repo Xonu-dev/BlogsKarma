@@ -83,7 +83,7 @@ export default function Footer() {
 
       {/* ── Footer — Copyright ── */}
       <footer id="footer">
-        <div style={{ maxWidth: 1140, margin: '0 auto', padding: '0 15px' }}>
+        <div style={{ maxWidth: 1140, margin: '0 auto', padding: '0 8px' }}>
           &copy; Copyright{' '}
           <strong>
             {new Date().getFullYear()} <span>Karma Ayurveda</span>

@@ -6,11 +6,11 @@ export default function NewBlogPage() {
   return (
     <div>
       <Link
-        href="/admin"
+        href="/admin/blog/all"
         className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back to Dashboard
+        Back to All Blogs
       </Link>
 
       <div className="mb-8">
@@ -18,7 +18,7 @@ export default function NewBlogPage() {
         <p className="text-slate-500 mt-1">Create a new blog post</p>
       </div>
 
-      <BlogForm redirectPath="/admin" />
+      <BlogForm redirectPath="/admin/blog/all" />
     </div>
   );
 }

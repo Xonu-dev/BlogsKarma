@@ -32,8 +32,8 @@ export default async function HomePage() {
             <Image
               src="https://www.karmaayurveda.com/assets/image/dr-Puneet-dhawan.png"
               alt="Dr. Puneet Dhawan"
-              width={260} height={320} unoptimized
-              style={{ objectFit: 'contain', width: '100%', height: 'auto', maxHeight: 320 }}
+              width={340} height={460} unoptimized
+              style={{ objectFit: 'contain', width: '100%', height: 'auto', maxHeight: 460 }}
             />
           </div>
 
@@ -51,7 +51,7 @@ export default async function HomePage() {
 
       {/* ── Blogs Section ── */}
       <section style={{ padding: '45px 0', background: '#fff' }}>
-        <div style={{ maxWidth: 1140, margin: '0 auto', padding: '0 15px' }}>
+        <div style={{ maxWidth: 1140, margin: '0 auto', padding: '0 8px' }}>
           <div className="section-title">
             <h2>Blogs</h2>
           </div>
